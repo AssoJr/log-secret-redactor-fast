@@ -24,7 +24,7 @@ import { readFileSync, writeFileSync, readdirSync, mkdirSync } from 'node:fs';
 
 const KEY = /(?:sk|pk|mfk)_[A-Za-z0-9_-]{12,}/g;
 const CARD = /\b(?:\d{4}[- ]?){3}\d{4}\b/g;
-const DIGIT4 = /\d{4}/;
+const KEYGUARD = /(?:sk_|pk_|mfk_)/;
 
 const isLocal = (c) =>
   (c >= 48 && c <= 57) || (c >= 65 && c <= 90) || (c >= 97 && c <= 122) ||
@@ -76,11 +76,16 @@ function maskEmails(s) {
 }
 
 export function redact(s) {
-  if (s.includes('sk_') || s.includes('pk_') || s.includes('mfk_')) {
+  // v2 guard (audited 2026-12-19): three includes() scans cost more than
+  // the key pass itself on logs with no keys. One '_' memchr plus one
+  // alternation-regex probe skips it for a fraction of that; the card
+  // guard never paid for itself (its scan costs what the pass costs),
+  // so the card pass now runs unguarded. Output is byte-identical.
+  if (s.indexOf('_') >= 0 && KEYGUARD.test(s)) {
     s = s.replace(KEY, '[KEY]');
   }
   s = maskEmails(s);
-  if (DIGIT4.test(s)) s = s.replace(CARD, '[CARD]');
+  s = s.replace(CARD, '[CARD]');
   return s;
 }
 

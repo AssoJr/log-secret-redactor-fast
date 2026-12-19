@@ -16,11 +16,13 @@ brief's regexes but are guard-skipped when their trigger substring
 cannot occur. Input is read as latin1 (all patterns are ASCII), so
 arbitrary log bytes round-trip exactly with no UTF-8 decode cost.
 
-Verified: public sample exact; 60,000-case fuzz against the brief's
-three-regex pipeline, 0 differences (overlapping `@`, broken domains,
-17-digit runs, short tokens, `[KEY]@host` re-entry). Benchmark on the
-build machine, best of 7: 5.5 MB sparse logs 123.5 ms naive → 37.4 ms
-(3.3×); 6.8 MB dense logs 157.9 ms → 58.9 ms (2.7×).
+Verified: public sample exact; 200,000-case adversarial fuzz against
+the brief's three-regex pipeline and v1, 0 differences (overlapping
+`@`, broken domains, 17-digit runs, short tokens, `[KEY]@host`
+re-entry). v2 guard audit (19 Dec): one `_` memchr plus one probe
+regex replaces three full `includes()` scans, card pass unguarded —
+13–57% faster than v1 on 5 of 6 log shapes (~5.3 MB each, best of
+15), dense-key logs unchanged, output byte-identical.
 
 ## Run it
 
