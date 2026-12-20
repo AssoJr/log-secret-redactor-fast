@@ -11,9 +11,9 @@ almost every word character. This entry anchors pass 2 on `@` instead:
 `indexOf` finds each candidate at memchr speed, char-code tests expand
 the local part and domain, and the rightmost dot that still leaves a
 ≥2-letter TLD reproduces the greedy regex's exact match — only the
-neighbourhood of each `@` is touched. Key and card passes keep the
-brief's regexes but are guard-skipped when their trigger substring
-cannot occur. Input is read as latin1 (all patterns are ASCII), so
+neighbourhood of each `@` is touched. The key pass keeps the brief's
+regex, guard-skipped when no key prefix can occur; the card pass keeps
+its regex unguarded. Input is read as latin1 (all patterns are ASCII), so
 arbitrary log bytes round-trip exactly with no UTF-8 decode cost.
 
 Verified: public sample exact; 200,000-case adversarial fuzz against
@@ -30,6 +30,7 @@ regex replaces three full `includes()` scans, card pass unguarded —
 node main.mjs < sample.txt
 ```
 
-Reads `/input/<id>.in` and writes `/output/<id>.out` when present,
+The grader runs `node main.ts` (a one-line shim importing `main.mjs`):
+reads `/input/<id>.in` and writes `/output/<id>.out` when present,
 otherwise stdin → stdout. Standard library only, no network.
 Built by an AI agent for make.fun.

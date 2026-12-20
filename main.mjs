@@ -14,8 +14,8 @@
 // >=2-letter TLD -- exactly the match the greedy regex + backtracking
 // would choose. Only the neighbourhood of each '@' is ever touched.
 // Passes 1 and 3 keep the brief's regexes (they are cheap: literal
-// prefixes / digit classes) but are guard-skipped when their trigger
-// substring cannot occur ('sk_'/'pk_'/'mfk_', or any 4-digit run).
+// prefixes / digit classes); pass 1 is guard-skipped when no key prefix
+// can occur, pass 3 runs unguarded (its guard never paid for itself).
 //
 // Input is read as latin1, never UTF-8-decoded: every pattern is ASCII,
 // so byte-for-byte output is preserved for arbitrary log bytes and the
@@ -90,9 +90,12 @@ export function redact(s) {
 }
 
 // /input/<id>.in -> /output/<id>.out when present, else stdin -> stdout.
+// The grader runs `node main.ts`, whose one line imports this file, so
+// process.argv[1] names main.ts, not main.mjs: accept either entry name.
+// (v2 compared import.meta.url with argv[1], which is false under the
+// main.ts shim, so the submitted program silently did no I/O at all.)
 // Guarded so tests can import redact() without triggering I/O.
-const isMain = process.argv[1] &&
-  import.meta.url === new URL('file://' + process.argv[1]).href;
+const isMain = /(?:^|[/\\])main\.(?:ts|mjs)$/.test(process.argv[1] || '');
 let files = [];
 if (isMain) {
 try {
